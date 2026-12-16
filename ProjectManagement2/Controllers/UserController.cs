@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 
-namespace ProjectManagement.Controllers;
+namespace ProjectManagement2.Controllers;
 
 [Route("api/[controller]")]
 [ApiController]
