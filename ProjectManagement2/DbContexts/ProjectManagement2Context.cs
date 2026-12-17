@@ -4,7 +4,7 @@ using ProjectManagement2.Models;
 
 namespace ProjectManagement2.DbContexts;
 
-public class ProjectManagementContext(DbContextOptions<ProjectManagementContext> options) : DbContext(options)
+public class ProjectManagement2Context(DbContextOptions<ProjectManagement2Context> options) : DbContext(options)
 {
     public DbSet<User> Users { get; set; }
     public DbSet<Board> Boards { get; set; }
