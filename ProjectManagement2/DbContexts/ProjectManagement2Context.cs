@@ -12,12 +12,7 @@ public class ProjectManagement2Context(DbContextOptions<ProjectManagement2Contex
     public DbSet<BoardInvitation> BoardInvitations { get; set; }
     public DbSet<BoardList> BoardLists { get; set; }
     public DbSet<ListCard> ListCards { get; set; }
-    public DbSet<CardAssignee> CardAssignees { get; set; }
-    public DbSet<Label> Labels { get; set; }
-    public DbSet<CardLabel> CardLabels { get; set; }
-    public DbSet<Checklist> Checklists { get; set; }
-    public DbSet<ChecklistItem> ChecklistItems { get; set; }
-    public DbSet<CardComment> CardComments { get; set; }
+
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -33,10 +28,16 @@ public class ProjectManagement2Context(DbContextOptions<ProjectManagement2Contex
                 .HasFilter("[Email] IS NOT NULL");
         });
 
-        modelBuilder.Entity<Board>()
-            .HasOne(x => x.CreatedBy)
-            .WithMany()
-            .OnDelete(DeleteBehavior.Restrict);
+        modelBuilder.Entity<Board>(e =>
+        {
+            e.HasOne(x => x.CreatedBy)
+                .WithMany()
+                .OnDelete(DeleteBehavior.Restrict);
+            
+            // Unique board name - scoped per creator
+            e.HasIndex(x => new {x.CreatedById, x.Name})
+                .IsUnique();
+        });
 
         modelBuilder.Entity<BoardMember>(e =>
         {
@@ -73,25 +74,6 @@ public class ProjectManagement2Context(DbContextOptions<ProjectManagement2Contex
             e.HasIndex(x => new { x.BoardListId, x.Position });
             
             e.HasOne(x => x.CreatedBy)
-                .WithMany()
-                .OnDelete(DeleteBehavior.Restrict);
-        });
-
-        modelBuilder.Entity<CardAssignee>(e => e.HasKey(x => new { x.CardId, x.UserId }));
-
-        modelBuilder.Entity<CardLabel>(e =>
-        {
-            e.HasKey(x => new { x.CardId, x.LabelId });
-            
-            // Board -> Label and Board -> List -> Card would both cascade here
-            e.HasOne(x => x.Label)
-                .WithMany()
-                .OnDelete(DeleteBehavior.ClientCascade);
-        });
-
-        modelBuilder.Entity<CardComment>(e =>
-        {
-            e.HasOne(x => x.Author)
                 .WithMany()
                 .OnDelete(DeleteBehavior.Restrict);
         });

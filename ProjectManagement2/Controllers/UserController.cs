@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using ProjectManagement2.Constants;
 using ProjectManagement2.DbContexts;
 using ProjectManagement2.Dtls.Users;
 using ProjectManagement2.Models;
@@ -18,13 +19,11 @@ public class UserController(ProjectManagement2Context dbContext) : ControllerBas
             {
                 Username = saveUserDtos.Username,
                 HashedPassword = BCrypt.Net.BCrypt.HashPassword(saveUserDtos.Password),
-                
                 Email = saveUserDtos.Email,
             };
             
-            var userAlreadyExists = dbContext.Users.Any(user => user.Username == newUser.Username);
-            if (userAlreadyExists)
-                return Conflict(new { message = "Username already exists" });
+            if (UsernameExists(newUser.Username))
+                return Conflict(new Exception("Username already exists"));
 
             dbContext.Users.Add(newUser);
             dbContext.SaveChanges();
@@ -33,7 +32,13 @@ public class UserController(ProjectManagement2Context dbContext) : ControllerBas
         }
         catch (Exception)
         {
-            return StatusCode(500, new Exception("An unexpected error occurred"));
+            return StatusCode(500, new Exception(ResponseMsg.C500));
         }
     }
+
+    #region User Helpers
+
+    private bool UsernameExists(string username) => dbContext.Users.Any(user => user.Username == username);
+
+    #endregion
 }

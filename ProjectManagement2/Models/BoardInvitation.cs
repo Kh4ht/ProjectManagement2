@@ -5,18 +5,18 @@ namespace ProjectManagement2.Models;
 
 public class BoardInvitation
 {
-    public int Id { get; set; }
+    public long Id { get; set; }
 
     [ForeignKey(nameof(Board))]
-    public int BoardId { get; set; }
+    public long BoardId { get; set; }
     public Board Board { get; set; } = null!;
 
     [ForeignKey(nameof(InvitedUser))]
-    public int InvitedUserId { get; set; }      // the person being invited
+    public long InvitedUserId { get; set; }      // the person being invited
     public User InvitedUser { get; set; } = null!;
 
     [ForeignKey(nameof(InvitedBy))]
-    public int InvitedById { get; set; }        // the owner who sent it
+    public long InvitedById { get; set; }        // the owner who sent it
     public User InvitedBy { get; set; } = null!;
 
     public BoardInvitationStatus Status { get; set; } = BoardInvitationStatus.Pending;

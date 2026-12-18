@@ -5,11 +5,11 @@ namespace ProjectManagement2.Models;
 
 public class ListCard
 {
-    public int Id { get; set; }
+    public long Id { get; set; }
 
     [ForeignKey(nameof(BoardList))]
-    public int BoardListId { get; set; }
-    public BoardList BoardList { get; set; } = null!;
+    public long BoardListId { get; set; }
+    public BoardList? BoardList { get; set; }
 
     [MaxLength(200)]
     public string Title { get; set; } = null!;
@@ -24,6 +24,6 @@ public class ListCard
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
     [ForeignKey(nameof(CreatedBy))]
-    public int CreatedById { get; set; }
-    public User CreatedBy { get; set; } = null!;
+    public long CreatedById { get; set; }
+    public User? CreatedBy { get; set; }
 }

@@ -5,16 +5,23 @@ namespace ProjectManagement2.Models;
 
 public class BoardMember
 {
-    public int Id { get; set; }
+    public long Id { get; set; }
+
+    // REQUIRED
 
     [ForeignKey(nameof(Board))]
-    public int BoardId { get; set; }
-    public Board Board { get; set; } = null!;
+    public long BoardId { get; set; }
+    public Board? Board { get; set; }
 
     [ForeignKey(nameof(User))]
-    public int UserId { get; set; }
-    public User User { get; set; } = null!;
+    public required long UserId { get; set; }
+    public User? User { get; set; }
 
-    public BoardRole Role { get; set; } = BoardRole.Member;
+    public required BoardRole Role { get; set; }
+    
+    // OPTIONAL
+    
+    // AUTO-INITIALIZED
+    
     public DateTime JoinedAt { get; set; } = DateTime.UtcNow;
 }

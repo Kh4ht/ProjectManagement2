@@ -5,10 +5,10 @@ namespace ProjectManagement2.Models;
 
 public class BoardList
 {
-    public int Id { get; set; }
+    public long Id { get; set; }
 
     [ForeignKey(nameof(Board))]
-    public int BoardId { get; set; }
+    public long BoardId { get; set; }
     public Board Board { get; set; } = null!;
 
     [MaxLength(100)]
