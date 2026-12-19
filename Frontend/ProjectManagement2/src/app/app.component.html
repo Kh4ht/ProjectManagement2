@@ -1,0 +1,12 @@
+@for (stu of students; track stu.id) {
+<div>
+    <span>Student ID: {{stu.id}}, Name: {{stu.name}},</span>
+    @if (stu.mark >= 50) {
+    <span class="pass"> Mark: {{stu.mark}}</span>
+    }
+    @else {
+    <span class="fail"> Mark: {{stu.mark}}</span>
+    }
+    <!-- <span class="fail"> Mark: {{stu.mark}}</span> -->
+</div>
+}
