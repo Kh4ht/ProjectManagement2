@@ -1,0 +1,42 @@
+  .board-tile {
+    display: block;
+    height: 100px;
+    padding: 10px 12px;
+    border-radius: 6px;
+    color: #fff;
+    text-decoration: none;
+    position: relative;
+    transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+  }
+
+  .board-tile:hover {
+    color: #fff;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.2);
+    filter: brightness(1.08);
+  }
+
+  .board-title {
+    font-weight: 700;
+    font-size: 1rem;
+    line-height: 1.2;
+  }
+
+  .board-tile-new {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(9, 30, 66, 0.06);
+    color: #44546f;
+    font-weight: 500;
+  }
+
+  .board-tile-new:hover {
+    color: #172b4d;
+    background: rgba(9, 30, 66, 0.12);
+    filter: none;
+  }
+
+  .grey-bg {
+    background: linear-gradient(90deg, transparent 0%, #00000010 100%);
+  }

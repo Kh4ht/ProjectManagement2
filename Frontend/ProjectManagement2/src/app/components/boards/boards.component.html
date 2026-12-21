@@ -1,0 +1,30 @@
+<div class="container-fluid">
+  <div class="row align-items-center">
+    <div class="col-md-6 col-12">
+      <h2 class="mb-2"><i class="bi bi-kanban-fill"></i> Boards</h2>
+    </div>
+    <div class="col-md-6 col-12">
+      <form class="input-group" role="search">
+        <input type="search" class="form-control grey-bg" placeholder="Search boards..." aria-label="Search boards" />
+        <button class="btn btn-primary" type="submit"><i class="bi bi-search"></i> Search</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Boards grid -->
+  <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-3 mt-3">
+    @for(board of boards; track board.id){
+    <div class="col">
+      <a href="#" class="board-tile" style="background: linear-gradient(135deg, #0079bf, #5067c5);">
+        <span class="board-title">{{board.name}}</span>
+      </a>
+    </div>
+    }
+    <!-- Create new board tile -->
+    <div class="col">
+      <a href="#" class="board-tile board-tile-new">
+        <span>+ Create new board</span>
+      </a>
+    </div>
+  </div>
+</div>
