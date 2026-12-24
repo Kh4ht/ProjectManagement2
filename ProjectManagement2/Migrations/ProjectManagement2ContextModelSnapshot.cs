@@ -50,7 +50,7 @@ namespace ProjectManagement2.Migrations
                     b.HasIndex("CreatedById", "Name")
                         .IsUnique();
 
-                    b.ToTable("Boards");
+                    b.ToTable("Boards", (string)null);
                 });
 
             modelBuilder.Entity("ProjectManagement2.Models.BoardInvitation", b =>
@@ -89,7 +89,7 @@ namespace ProjectManagement2.Migrations
 
                     b.HasIndex("InvitedUserId", "Status");
 
-                    b.ToTable("BoardInvitations");
+                    b.ToTable("BoardInvitations", (string)null);
                 });
 
             modelBuilder.Entity("ProjectManagement2.Models.BoardList", b =>
@@ -121,7 +121,7 @@ namespace ProjectManagement2.Migrations
 
                     b.HasIndex("BoardId", "Position");
 
-                    b.ToTable("BoardLists");
+                    b.ToTable("BoardLists", (string)null);
                 });
 
             modelBuilder.Entity("ProjectManagement2.Models.BoardMember", b =>
@@ -155,7 +155,7 @@ namespace ProjectManagement2.Migrations
                     b.HasIndex("BoardId", "UserId")
                         .IsUnique();
 
-                    b.ToTable("BoardMembers");
+                    b.ToTable("BoardMembers", (string)null);
                 });
 
             modelBuilder.Entity("ProjectManagement2.Models.ListCard", b =>
@@ -202,7 +202,7 @@ namespace ProjectManagement2.Migrations
 
                     b.HasIndex("BoardListId", "Position");
 
-                    b.ToTable("ListCards");
+                    b.ToTable("ListCards", (string)null);
                 });
 
             modelBuilder.Entity("ProjectManagement2.Models.User", b =>
@@ -241,7 +241,7 @@ namespace ProjectManagement2.Migrations
                     b.HasIndex("Username")
                         .IsUnique();
 
-                    b.ToTable("Users");
+                    b.ToTable("Users", (string)null);
                 });
 
             modelBuilder.Entity("ProjectManagement2.Models.Board", b =>
