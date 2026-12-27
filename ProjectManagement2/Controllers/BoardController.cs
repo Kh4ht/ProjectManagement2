@@ -1,14 +1,17 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using ProjectManagement2.Constants;
 using ProjectManagement2.DbContexts;
-using ProjectManagement2.Dtls.Boards;
+using ProjectManagement2.Dtos.Boards;
 using ProjectManagement2.Enums;
+using ProjectManagement2.Extensions;
 using ProjectManagement2.Models;
 
 namespace ProjectManagement2.Controllers;
 
 [Route("api/[controller]")]
 [ApiController]
+[Authorize]
 public class BoardController(ProjectManagement2Context dbContext) : ControllerBase
 {
     [HttpPost]
@@ -16,21 +19,21 @@ public class BoardController(ProjectManagement2Context dbContext) : ControllerBa
     {
         try
         {
-            var creatorId = saveBoardDto.CreatedById;
+            var creatorId = User.GetId();
             
             // CRAETE Board
             var newBoard = new Board()
             {
-                Name = saveBoardDto.Name,
+                Name = saveBoardDto.Name!,
                 CreatedById = creatorId,
                 Description = saveBoardDto.Description
             };
             
             if (BoardNameExistsForUser(creatorId, newBoard.Name))
-                return Conflict(new Exception("Board name already exists"));
+                return Conflict(new { message = "Board name already exists" });
             
             if (!CreatorIdExists(creatorId))
-                return BadRequest(new Exception("CreatorId not found")); // TODO: Check if the this is the correct response code for this error
+                return BadRequest(new { message = "CreatorId not found" }); // TODO: Check if the this is the correct response code for this error
             
             dbContext.Boards.Add(newBoard);
             
@@ -43,7 +46,7 @@ public class BoardController(ProjectManagement2Context dbContext) : ControllerBa
             };
             
             if (BoardMemberExists(newBoardMember))
-                return Conflict(new Exception("Board member already exists"));
+                return Conflict(new { message = "Board member already exists" });
             
             dbContext.BoardMembers.Add(newBoardMember);
             
@@ -51,10 +54,43 @@ public class BoardController(ProjectManagement2Context dbContext) : ControllerBa
             
             return Ok(newBoard.Id);
         }
-        catch (Exception)
+        catch 
         {
             // TODO: Ask if we need this for production: logger.LogError(e, "Failed to create board for user {UserId}", saveBoardDto.CreatedById);
-            return StatusCode(500, new Exception(ResponseMsg.C500));
+            return StatusCode(500, new { message = ResponseMsg.C500 });
+        }
+    }
+
+    [HttpGet]
+    public IActionResult GetByCriteria([FromQuery] SearchBoardDto searchBoardDto)
+    {
+        try
+        {
+            var userId = User.GetId();
+            
+            var data = 
+                from boardMember in dbContext.BoardMembers.Where(bm => bm.UserId == userId)
+                from board in dbContext.Boards.Where(b => b.Id == boardMember.BoardId)
+
+                where searchBoardDto.Name == null || board.Name.ToLower().Contains(searchBoardDto.Name.ToLower())
+                
+                select new BoardDto
+                {
+                    Id = board.Id,
+                    Name = board.Name,
+                    CreatedById = board.CreatedById,
+                    createdByName = board.CreatedBy.Username,
+                    Description = board.Description,
+                    CreatedAt = board.CreatedAt,
+                    JoinedAt = boardMember.JoinedAt,
+                    Role = boardMember.Role
+                };
+            
+            return Ok(data);
+        }
+        catch
+        {
+            return StatusCode(500, new { message = ResponseMsg.C500 });
         }
     }
 
