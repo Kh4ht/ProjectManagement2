@@ -66,9 +66,10 @@ public class AuthController(ProjectManagement2Context dbContext, SymmetricSecuri
         
         claims.Add(new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()));
         claims.Add(new Claim(ClaimTypes.Name, user.Username));
-        if (user.IsAdmin)
-            claims.Add(new Claim(ClaimTypes.Role, nameof(AuthRoles.Admin)));
-        
+        claims.Add(user.IsAdmin
+            ? new Claim(ClaimTypes.Role, nameof(AuthRoles.Admin))
+            : new Claim(ClaimTypes.Role, nameof(AuthRoles.User)));
+
         var token = new JwtSecurityToken(
             claims: claims,
             expires: DateTime.UtcNow.AddDays(rememberMe ? TokenInfo.ValidityPeriodLong : TokenInfo.ValidityPeriodShort),

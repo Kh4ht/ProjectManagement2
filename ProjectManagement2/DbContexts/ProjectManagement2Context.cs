@@ -11,15 +11,29 @@ public class ProjectManagement2Context(DbContextOptions<ProjectManagement2Contex
     public DbSet<BoardMember> BoardMembers { get; set; }
     public DbSet<BoardInvitation> BoardInvitations { get; set; }
     public DbSet<BoardList> BoardLists { get; set; }
-    public DbSet<ListCard> ListCards { get; set; }
+    public DbSet<Card> Cards { get; set; }
 
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
+        
+        // TODO: delete all cards when deleting their list.
+        // TODO: delete all lists when deleting their board.
 
         modelBuilder.Entity<User>(e =>
         {
+            e.HasData(
+                new User
+                {
+                    Id = 1,
+                    IsAdmin = true,
+                    Username = "admin",
+                    HashedPassword = "$2a$11$gksRyZF7F.jrjD4uS48PGOicUVy1peh2kyueYd5gQWqo6GQrzMHcm",
+                    CreatedAt = new DateTime(2026, 12, 28, 0, 13, 50, 441),
+                }
+            );
+            
             e.HasIndex(x => x.Username)
                 .IsUnique();
             
@@ -69,7 +83,7 @@ public class ProjectManagement2Context(DbContextOptions<ProjectManagement2Contex
 
         modelBuilder.Entity<BoardList>().HasIndex(x => new { x.BoardId, x.Position });
 
-        modelBuilder.Entity<ListCard>(e =>
+        modelBuilder.Entity<Card>(e =>
         {
             e.HasIndex(x => new { x.BoardListId, x.Position });
             

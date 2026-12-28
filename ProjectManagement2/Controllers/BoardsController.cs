@@ -12,7 +12,7 @@ namespace ProjectManagement2.Controllers;
 [Route("api/[controller]")]
 [ApiController]
 [Authorize]
-public class BoardController(ProjectManagement2Context dbContext) : ControllerBase
+public class BoardsController(ProjectManagement2Context dbContext) : ControllerBase
 {
     [HttpPost]
     public IActionResult Create([FromBody] SaveBoardDto saveBoardDto)

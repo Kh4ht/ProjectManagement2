@@ -50,7 +50,7 @@ namespace ProjectManagement2.Migrations
                     b.HasIndex("CreatedById", "Name")
                         .IsUnique();
 
-                    b.ToTable("Boards", (string)null);
+                    b.ToTable("Boards");
                 });
 
             modelBuilder.Entity("ProjectManagement2.Models.BoardInvitation", b =>
@@ -89,7 +89,7 @@ namespace ProjectManagement2.Migrations
 
                     b.HasIndex("InvitedUserId", "Status");
 
-                    b.ToTable("BoardInvitations", (string)null);
+                    b.ToTable("BoardInvitations");
                 });
 
             modelBuilder.Entity("ProjectManagement2.Models.BoardList", b =>
@@ -121,7 +121,7 @@ namespace ProjectManagement2.Migrations
 
                     b.HasIndex("BoardId", "Position");
 
-                    b.ToTable("BoardLists", (string)null);
+                    b.ToTable("BoardLists");
                 });
 
             modelBuilder.Entity("ProjectManagement2.Models.BoardMember", b =>
@@ -155,10 +155,10 @@ namespace ProjectManagement2.Migrations
                     b.HasIndex("BoardId", "UserId")
                         .IsUnique();
 
-                    b.ToTable("BoardMembers", (string)null);
+                    b.ToTable("BoardMembers");
                 });
 
-            modelBuilder.Entity("ProjectManagement2.Models.ListCard", b =>
+            modelBuilder.Entity("ProjectManagement2.Models.Card", b =>
                 {
                     b.Property<long>("Id")
                         .ValueGeneratedOnAdd()
@@ -202,7 +202,7 @@ namespace ProjectManagement2.Migrations
 
                     b.HasIndex("BoardListId", "Position");
 
-                    b.ToTable("ListCards", (string)null);
+                    b.ToTable("Cards");
                 });
 
             modelBuilder.Entity("ProjectManagement2.Models.User", b =>
@@ -241,7 +241,17 @@ namespace ProjectManagement2.Migrations
                     b.HasIndex("Username")
                         .IsUnique();
 
-                    b.ToTable("Users", (string)null);
+                    b.ToTable("Users");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1L,
+                            CreatedAt = new DateTime(2026, 12, 28, 0, 13, 50, 441, DateTimeKind.Unspecified),
+                            HashedPassword = "$2a$11$gksRyZF7F.jrjD4uS48PGOicUVy1peh2kyueYd5gQWqo6GQrzMHcm",
+                            IsAdmin = true,
+                            Username = "admin"
+                        });
                 });
 
             modelBuilder.Entity("ProjectManagement2.Models.Board", b =>
@@ -312,7 +322,7 @@ namespace ProjectManagement2.Migrations
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("ProjectManagement2.Models.ListCard", b =>
+            modelBuilder.Entity("ProjectManagement2.Models.Card", b =>
                 {
                     b.HasOne("ProjectManagement2.Models.BoardList", "BoardList")
                         .WithMany()

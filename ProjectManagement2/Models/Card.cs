@@ -3,7 +3,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace ProjectManagement2.Models;
 
-public class ListCard
+public class Card
 {
     public long Id { get; set; }
 
