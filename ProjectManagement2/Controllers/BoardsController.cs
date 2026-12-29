@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using ProjectManagement2.Constants;
 using ProjectManagement2.DbContexts;
 using ProjectManagement2.Dtos.Boards;
@@ -33,7 +34,7 @@ public class BoardsController(ProjectManagement2Context dbContext) : ControllerB
                 return Conflict(new { message = "Board name already exists" });
             
             if (!CreatorIdExists(creatorId))
-                return BadRequest(new { message = "CreatorId not found" }); // TODO: Check if the this is the correct response code for this error
+                return BadRequest(new { message = "CreatorId not found" });
             
             dbContext.Boards.Add(newBoard);
             
@@ -56,7 +57,6 @@ public class BoardsController(ProjectManagement2Context dbContext) : ControllerB
         }
         catch 
         {
-            // TODO: Ask if we need this for production: logger.LogError(e, "Failed to create board for user {UserId}", saveBoardDto.CreatedById);
             return StatusCode(500, new { message = ResponseMsg.C500 });
         }
     }
@@ -94,16 +94,79 @@ public class BoardsController(ProjectManagement2Context dbContext) : ControllerB
         }
     }
 
+    [HttpPut("{id:long}")]
+    public IActionResult Update(long id, [FromBody] UpdateBoardDto updateBoardDto)
+    {
+        try
+        {
+            var board = dbContext.Boards.FirstOrDefault(b => b.Id == id);
+
+            if (board == null)
+                return NotFound(new { message = "Board not found" });
+
+            if (!IsBoardOwner(id, User.GetId()))
+                return StatusCode(403, new { message = "Only the board owner can update the board" });
+
+            if (BoardNameExistsForUser(board.CreatedById, updateBoardDto.Name!, id))
+                return Conflict(new { message = "Board name already exists" });
+
+            board.Name = updateBoardDto.Name!;
+            board.Description = updateBoardDto.Description;
+
+            try
+            {
+                dbContext.SaveChanges();
+            }
+            catch (DbUpdateException)
+            {
+                return Conflict(new { message = "Board name already exists" });
+            }
+
+            return NoContent();
+        }
+        catch
+        {
+            return StatusCode(500, new { message = ResponseMsg.C500 });
+        }
+    }
+
+    [HttpDelete("{id:long}")]
+    public IActionResult Delete(long id)
+    {
+        try
+        {
+            var board = dbContext.Boards.FirstOrDefault(b => b.Id == id);
+
+            if (board == null)
+                return NotFound(new { message = "Board not found" });
+
+            if (!IsBoardOwner(id, User.GetId()))
+                return StatusCode(403, new { message = "Only the board owner can delete the board" });
+
+            dbContext.Boards.Remove(board);
+            dbContext.SaveChanges();
+
+            return NoContent();
+        }
+        catch
+        {
+            return StatusCode(500, new { message = ResponseMsg.C500 });
+        }
+    }
+
     #region Board Helpers
 
     private bool CreatorIdExists(long userId) => dbContext.Users.Any(u => u.Id == userId);
-    private bool BoardNameExistsForUser(long userId, string boardName) => dbContext.Boards.Any(b => b.CreatedById == userId && b.Name == boardName);
+    private bool BoardNameExistsForUser(long userId, string boardName, long? excludeBoardId = null) =>
+        dbContext.Boards.Any(b => b.CreatedById == userId && b.Name == boardName && (excludeBoardId == null || b.Id != excludeBoardId));
 
     #endregion
 
     #region BoardMember Helpers
 
     private bool BoardMemberExists(BoardMember  newBoardMember) => dbContext.BoardMembers.Any(b => b.Id == newBoardMember.Id && b.UserId == newBoardMember.UserId);
+    private bool IsBoardOwner(long boardId, long userId) =>
+        dbContext.BoardMembers.Any(bm => bm.BoardId == boardId && bm.UserId == userId && bm.Role == BoardRole.Owner);
 
     #endregion
 }

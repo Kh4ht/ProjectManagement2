@@ -17,9 +17,6 @@ public class ProjectManagement2Context(DbContextOptions<ProjectManagement2Contex
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
-        
-        // TODO: delete all cards when deleting their list.
-        // TODO: delete all lists when deleting their board.
 
         modelBuilder.Entity<User>(e =>
         {

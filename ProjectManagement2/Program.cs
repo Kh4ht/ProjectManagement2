@@ -22,7 +22,7 @@ builder.Services.AddDbContext<ProjectManagement2Context>(options =>
 var jwtKey = builder.Configuration["Jwt:Key"] ?? throw new InvalidOperationException("Jwt:Key is not configured");
 var signingKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey));
 
-builder.Services.AddSingleton(signingKey); // TODO: Ask if this is the best practice after testing if it's working
+builder.Services.AddSingleton(signingKey);
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {

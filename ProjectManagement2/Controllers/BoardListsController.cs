@@ -75,6 +75,57 @@ public class BoardListsController(ProjectManagement2Context dbContext) : Control
         }
     }
 
+    [HttpPut("{id:long}")]
+    public IActionResult Update(long id, [FromBody] UpdateBoardListDto updateBoardListDto)
+    {
+        try
+        {
+            var boardList = dbContext.BoardLists.FirstOrDefault(bl => bl.Id == id);
+
+            if (boardList == null)
+                return NotFound(new { message = "BoardList not found" });
+
+            if (!BoardBelongsToUser(boardList.BoardId, User.GetId()))
+                return StatusCode(403, new { message = "You are not a member of this board" });
+
+            boardList.Name = updateBoardListDto.Name!;
+            boardList.Position = updateBoardListDto.Position!.Value;
+            boardList.IsArchived = updateBoardListDto.IsArchived!.Value;
+
+            dbContext.SaveChanges();
+
+            return NoContent();
+        }
+        catch
+        {
+            return StatusCode(500, new { message = ResponseMsg.C500 });
+        }
+    }
+
+    [HttpDelete("{id:long}")]
+    public IActionResult Delete(long id)
+    {
+        try
+        {
+            var boardList = dbContext.BoardLists.FirstOrDefault(bl => bl.Id == id);
+
+            if (boardList == null)
+                return NotFound(new { message = "BoardList not found" });
+
+            if (!BoardBelongsToUser(boardList.BoardId, User.GetId()))
+                return StatusCode(403, new { message = "You are not a member of this board" });
+
+            dbContext.BoardLists.Remove(boardList);
+            dbContext.SaveChanges();
+
+            return NoContent();
+        }
+        catch
+        {
+            return StatusCode(500, new { message = ResponseMsg.C500 });
+        }
+    }
+
     #region BoardList Helpers
 
     private bool BoardExists(long boardId) => dbContext.Boards.Any(b => b.Id == boardId);

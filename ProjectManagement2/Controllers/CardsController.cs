@@ -90,6 +90,84 @@ public class CardsController(ProjectManagement2Context dbContext) : ControllerBa
         }
     }
 
+    [HttpPut("{id:long}")]
+    public IActionResult Update(long id, [FromBody] UpdateCardDto updateCardDto)
+    {
+        try
+        {
+            var card = dbContext.Cards.FirstOrDefault(c => c.Id == id);
+
+            if (card == null)
+                return NotFound(new { message = "Card not found" });
+
+            var currentBoardList = dbContext.BoardLists.FirstOrDefault(bl => bl.Id == card.BoardListId);
+
+            if (currentBoardList == null)
+                return NotFound(new { message = "BoardList not found" });
+
+            if (!BoardBelongsToUser(currentBoardList.BoardId, User.GetId()))
+                return StatusCode(403, new { message = "You are not a member of this board" });
+
+            var targetBoardListId = updateCardDto.BoardListId!.Value;
+
+            if (targetBoardListId != card.BoardListId)
+            {
+                var targetBoardList = dbContext.BoardLists.FirstOrDefault(bl => bl.Id == targetBoardListId);
+
+                if (targetBoardList == null)
+                    return NotFound(new { message = "BoardList not found" });
+
+                if (!BoardBelongsToUser(targetBoardList.BoardId, User.GetId()))
+                    return StatusCode(403, new { message = "You are not a member of this board" });
+            }
+
+            card.BoardListId = targetBoardListId;
+            card.Title = updateCardDto.Title!;
+            card.Description = updateCardDto.Description;
+            card.Position = updateCardDto.Position!.Value;
+            card.DueDate = updateCardDto.DueDate;
+            card.IsCompleted = updateCardDto.IsCompleted!.Value;
+            card.IsArchived = updateCardDto.IsArchived!.Value;
+
+            dbContext.SaveChanges();
+
+            return NoContent();
+        }
+        catch
+        {
+            return StatusCode(500, new { message = ResponseMsg.C500 });
+        }
+    }
+
+    [HttpDelete("{id:long}")]
+    public IActionResult Delete(long id)
+    {
+        try
+        {
+            var card = dbContext.Cards.FirstOrDefault(c => c.Id == id);
+
+            if (card == null)
+                return NotFound(new { message = "Card not found" });
+
+            var boardList = dbContext.BoardLists.FirstOrDefault(bl => bl.Id == card.BoardListId);
+
+            if (boardList == null)
+                return NotFound(new { message = "BoardList not found" });
+
+            if (!BoardBelongsToUser(boardList.BoardId, User.GetId()))
+                return StatusCode(403, new { message = "You are not a member of this board" });
+
+            dbContext.Cards.Remove(card);
+            dbContext.SaveChanges();
+
+            return NoContent();
+        }
+        catch
+        {
+            return StatusCode(500, new { message = ResponseMsg.C500 });
+        }
+    }
+
     #region Card Helpers
 
     private bool BoardListExists(long boardListId) => dbContext.BoardLists.Any(bl => bl.Id == boardListId);

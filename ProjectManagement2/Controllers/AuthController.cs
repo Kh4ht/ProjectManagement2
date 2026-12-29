@@ -48,12 +48,11 @@ public class AuthController(ProjectManagement2Context dbContext, SymmetricSecuri
         if (user == null || !IsValidPassword(loginDto.Password!, user.HashedPassword))
             return Unauthorized("Invalid username or password");
         
-        // TODO: generate token
         var token = GenerateJwtToken(user, loginDto.RememberMe);
         
         return Ok(token); 
     }
-
+    
     #region UserHelpers
 
     private bool UsernameExists(string username) => dbContext.Users.Any(user => user.Username.ToLower() == username.ToLower());
