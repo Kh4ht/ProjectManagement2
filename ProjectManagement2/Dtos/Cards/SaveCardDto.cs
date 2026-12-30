@@ -4,8 +4,7 @@ namespace ProjectManagement2.Dtos.Cards;
 
 public class SaveCardDto
 {
-    [Required]
-    public long? BoardListId { get; set; }
+    public long BoardListId { get; set; }
 
     [Required]
     [StringLength(200, MinimumLength = 1)]

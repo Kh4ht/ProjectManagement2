@@ -18,8 +18,13 @@ public class CardsController(ProjectManagement2Context dbContext) : ControllerBa
     {
         try
         {
-            var boardListId = saveCardDto.BoardListId!.Value;
+            var boardListId = saveCardDto.BoardListId;
+            
             var boardList =  dbContext.BoardLists.FirstOrDefault(bl => bl.Id == boardListId);
+            
+            if (boardList == null)
+                return NotFound(new { message = "BoardList not found" });
+            
             var creatorId = User.GetId();
             var boardId = dbContext.Boards.FirstOrDefault(b => b.Id == boardList!.BoardId)!.Id;
 

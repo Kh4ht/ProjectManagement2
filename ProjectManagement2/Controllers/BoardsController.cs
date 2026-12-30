@@ -154,19 +154,17 @@ public class BoardsController(ProjectManagement2Context dbContext) : ControllerB
         }
     }
 
-    #region Board Helpers
+    #region Helpers
 
     private bool CreatorIdExists(long userId) => dbContext.Users.Any(u => u.Id == userId);
+    
     private bool BoardNameExistsForUser(long userId, string newBoardName, long? excludeBoardId = null) =>
         dbContext.BoardMembers.Any(bm => bm.UserId == userId
             && bm.Board!.Name == newBoardName
             && (excludeBoardId == null || bm.BoardId != excludeBoardId));
 
-    #endregion
-
-    #region BoardMember Helpers
-
     private bool BoardMemberExists(BoardMember newBoardMember) => dbContext.BoardMembers.Any(b => b.Id == newBoardMember.Id && b.UserId == newBoardMember.UserId);
+    
     private bool IsBoardOwner(long boardId, long userId) =>
         dbContext.BoardMembers.Any(bm => bm.BoardId == boardId && bm.UserId == userId && bm.Role == BoardRole.Owner);
 
