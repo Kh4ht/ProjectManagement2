@@ -79,7 +79,6 @@ public class BoardsController(ProjectManagement2Context dbContext) : ControllerB
                     Id = board.Id,
                     Name = board.Name,
                     CreatedById = board.CreatedById,
-                    createdByName = board.CreatedBy.Username,
                     Description = board.Description,
                     CreatedAt = board.CreatedAt,
                     JoinedAt = boardMember.JoinedAt,
@@ -100,14 +99,15 @@ public class BoardsController(ProjectManagement2Context dbContext) : ControllerB
         try
         {
             var board = dbContext.Boards.FirstOrDefault(b => b.Id == id);
+            var userId = User.GetId();
 
             if (board == null)
                 return NotFound(new { message = "Board not found" });
 
-            if (!IsBoardOwner(id, User.GetId()))
+            if (!IsBoardOwner(id, userId))
                 return StatusCode(403, new { message = "Only the board owner can update the board" });
 
-            if (BoardNameExistsForUser(board.CreatedById, updateBoardDto.Name!, id))
+            if (BoardNameExistsForUser(userId, updateBoardDto.Name!, id))
                 return Conflict(new { message = "Board name already exists" });
 
             board.Name = updateBoardDto.Name!;
@@ -157,14 +157,16 @@ public class BoardsController(ProjectManagement2Context dbContext) : ControllerB
     #region Board Helpers
 
     private bool CreatorIdExists(long userId) => dbContext.Users.Any(u => u.Id == userId);
-    private bool BoardNameExistsForUser(long userId, string boardName, long? excludeBoardId = null) =>
-        dbContext.Boards.Any(b => b.CreatedById == userId && b.Name == boardName && (excludeBoardId == null || b.Id != excludeBoardId));
+    private bool BoardNameExistsForUser(long userId, string newBoardName, long? excludeBoardId = null) =>
+        dbContext.BoardMembers.Any(bm => bm.UserId == userId
+            && bm.Board!.Name == newBoardName
+            && (excludeBoardId == null || bm.BoardId != excludeBoardId));
 
     #endregion
 
     #region BoardMember Helpers
 
-    private bool BoardMemberExists(BoardMember  newBoardMember) => dbContext.BoardMembers.Any(b => b.Id == newBoardMember.Id && b.UserId == newBoardMember.UserId);
+    private bool BoardMemberExists(BoardMember newBoardMember) => dbContext.BoardMembers.Any(b => b.Id == newBoardMember.Id && b.UserId == newBoardMember.UserId);
     private bool IsBoardOwner(long boardId, long userId) =>
         dbContext.BoardMembers.Any(bm => bm.BoardId == boardId && bm.UserId == userId && bm.Role == BoardRole.Owner);
 

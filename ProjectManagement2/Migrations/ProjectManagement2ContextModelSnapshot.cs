@@ -33,7 +33,7 @@ namespace ProjectManagement2.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
-                    b.Property<long>("CreatedById")
+                    b.Property<long?>("CreatedById")
                         .HasColumnType("bigint");
 
                     b.Property<string>("Description")
@@ -48,7 +48,8 @@ namespace ProjectManagement2.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("CreatedById", "Name")
-                        .IsUnique();
+                        .IsUnique()
+                        .HasFilter("[CreatedById] IS NOT NULL");
 
                     b.ToTable("Boards");
                 });
@@ -172,7 +173,7 @@ namespace ProjectManagement2.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
-                    b.Property<long>("CreatedById")
+                    b.Property<long?>("CreatedById")
                         .HasColumnType("bigint");
 
                     b.Property<string>("Description")
@@ -259,8 +260,7 @@ namespace ProjectManagement2.Migrations
                     b.HasOne("ProjectManagement2.Models.User", "CreatedBy")
                         .WithMany()
                         .HasForeignKey("CreatedById")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.SetNull);
 
                     b.Navigation("CreatedBy");
                 });
@@ -333,8 +333,7 @@ namespace ProjectManagement2.Migrations
                     b.HasOne("ProjectManagement2.Models.User", "CreatedBy")
                         .WithMany()
                         .HasForeignKey("CreatedById")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.SetNull);
 
                     b.Navigation("BoardList");
 

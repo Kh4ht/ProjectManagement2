@@ -12,7 +12,7 @@ public class Board
 
     // Who created it (history only). Current ownership lives in BoardMember.Role.
     [ForeignKey(nameof(CreatedBy))]
-    public long CreatedById { get; set; }
+    public long? CreatedById { get; set; }
     public User? CreatedBy { get; set; }
 
     // OPTIONAL

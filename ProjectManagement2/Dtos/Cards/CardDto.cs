@@ -11,5 +11,5 @@ public class CardDto
     public required bool IsCompleted { get; set; }
     public required bool IsArchived { get; set; }
     public required DateTime CreatedAt { get; set; }
-    public required long CreatedById { get; set; }
+    public required long? CreatedById { get; set; }
 }

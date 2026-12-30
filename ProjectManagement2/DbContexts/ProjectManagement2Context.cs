@@ -18,6 +18,7 @@ public class ProjectManagement2Context(DbContextOptions<ProjectManagement2Contex
     {
         base.OnModelCreating(modelBuilder);
 
+        // Seed the default admin account
         modelBuilder.Entity<User>(e =>
         {
             e.HasData(
@@ -31,9 +32,11 @@ public class ProjectManagement2Context(DbContextOptions<ProjectManagement2Contex
                 }
             );
             
+            // No two users can have the same username
             e.HasIndex(x => x.Username)
                 .IsUnique();
             
+            // Email is optional, but must be unique when provided
             e.HasIndex(x => x.Email)
                 .IsUnique()
                 .HasFilter("[Email] IS NOT NULL");
@@ -41,9 +44,10 @@ public class ProjectManagement2Context(DbContextOptions<ProjectManagement2Contex
 
         modelBuilder.Entity<Board>(e =>
         {
+            // Keep the board when its creator is deleted
             e.HasOne(x => x.CreatedBy)
                 .WithMany()
-                .OnDelete(DeleteBehavior.Restrict);
+                .OnDelete(DeleteBehavior.SetNull);
             
             // Unique board name - scoped per creator
             e.HasIndex(x => new {x.CreatedById, x.Name})
@@ -78,15 +82,18 @@ public class ProjectManagement2Context(DbContextOptions<ProjectManagement2Contex
                 .OnDelete(DeleteBehavior.Restrict);
         });
 
+        // Fast lookup of a board's lists, sorted by position
         modelBuilder.Entity<BoardList>().HasIndex(x => new { x.BoardId, x.Position });
 
         modelBuilder.Entity<Card>(e =>
         {
+            // Fast lookup of a list's cards, sorted by position
             e.HasIndex(x => new { x.BoardListId, x.Position });
             
+            // Keep the card when its creator is deleted
             e.HasOne(x => x.CreatedBy)
                 .WithMany()
-                .OnDelete(DeleteBehavior.Restrict);
+                .OnDelete(DeleteBehavior.SetNull);
         });
     }
 }

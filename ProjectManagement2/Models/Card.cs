@@ -17,7 +17,7 @@ public class Card
     public double Position { get; set; }
     
     [ForeignKey(nameof(CreatedBy))]
-    public long CreatedById { get; set; }
+    public long? CreatedById { get; set; }
     public User? CreatedBy { get; set; }
     
     // OPTIONAL

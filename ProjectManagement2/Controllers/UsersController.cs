@@ -81,21 +81,39 @@ public class UsersController(ProjectManagement2Context dbContext) : ControllerBa
 
     [Authorize]
     [HttpDelete("{id:long}")]
-    public IActionResult Delete(int id)
+    public IActionResult Delete(long id)
     {
         try
         {
             if (User.GetId() != id)
-                return BadRequest(new { message = "Id Mismatch" });
+                return StatusCode(403, new { message = "You can only delete your own account" });
             
             var user = dbContext.Users.FirstOrDefault(u => u.Id == id);
             
             if (user == null)
                 return NotFound(new { message = "User not found" });
             
-            dbContext.Users.Remove(user);
+            // Rolls back automatically if we don't reach Commit
+            using var transaction = dbContext.Database.BeginTransaction();
+
+            TransferSharedBoards(id);
+
+            var userOnly1MemberBoards =
+                from boardMember in dbContext.BoardMembers.Where(bm => bm.UserId == id)
+                from board in dbContext.Boards.Where(b => b.Id == boardMember.BoardId)
+
+                where !dbContext.BoardMembers.Any(bm => bm.BoardId == board.Id && bm.UserId != id)
+
+                select board;
             
+            dbContext.BoardInvitations.RemoveRange(dbContext.BoardInvitations.Where(i => i.InvitedById == id));
+
+            // Cascades to the lists, cards, members and invitations of these boards
+            dbContext.Boards.RemoveRange(userOnly1MemberBoards);
+
+            dbContext.Users.Remove(user);
             dbContext.SaveChanges();
+            transaction.Commit();
             
             return NoContent();
         }
@@ -104,4 +122,42 @@ public class UsersController(ProjectManagement2Context dbContext) : ControllerBa
             return StatusCode(500, new { message = ResponseMsg.C500 });
         }
     }
+
+    #region Helpers
+
+    private void TransferSharedBoards(long userId)
+    {
+        // His ownerships on boards that have other members
+        var ownerships = dbContext.BoardMembers.Where(bm => bm.UserId == userId && bm.Role == BoardRole.Owner
+            && dbContext.BoardMembers.Any(other => other.BoardId == bm.BoardId && other.UserId != userId)).ToList();
+
+        foreach (var ownership in ownerships)
+        {
+            var others = dbContext.BoardMembers.Where(bm => bm.BoardId == ownership.BoardId && bm.UserId != userId).ToList();
+            var newOwner = others[Random.Shared.Next(others.Count)];
+
+            // Remove his membership first: a board can't have two owners
+            dbContext.BoardMembers.Remove(ownership);
+            dbContext.SaveChanges();
+
+            newOwner.Role = BoardRole.Owner;
+            dbContext.SaveChanges();
+        }
+    }
+
+    // Board names are unique per creator, so add a number if the name is taken
+    private string GetAvailableBoardName(long userId, string name)
+    {
+        var newName = name;
+
+        for (var i = 2; dbContext.Boards.Any(b => b.CreatedById == userId && b.Name == newName); i++)
+        {
+            var suffix = $" ({i})";
+            newName = name[..Math.Min(name.Length, 40 - suffix.Length)] + suffix; // 40 = max name length
+        }
+
+        return newName;
+    }
+
+    #endregion
 }
