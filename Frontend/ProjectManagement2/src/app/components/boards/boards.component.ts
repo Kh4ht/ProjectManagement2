@@ -1,4 +1,5 @@
 import { Component } from '@angular/core';
+import { Board } from '../../Interfaces/Board.interface';
 
 @Component({
   selector: 'app-boards',
@@ -19,11 +20,4 @@ export class BoardsComponent {
     { id: 9, name: 'Board 9', description: 'Description for Board 9', createdAt: new Date() },
     { id: 10, name: 'Board 10', description: 'Description for Board 10', createdAt: new Date() },
   ];
-}
-
-interface Board {
-  id: number;
-  name: string;
-  description?: string | null;
-  createdAt: Date;
 }
